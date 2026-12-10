@@ -8,6 +8,8 @@
 │   ├── app.py
 │   ├── requirements.txt
 │   └── Dockerfile
+├── scripts/
+│   └── test_webapp.ps1   # kiểm thử tự động các kịch bản
 └── monitor/           # Phần 2: chương trình giám sát (bạn còn lại)
 ```
 
@@ -44,7 +46,16 @@ docker compose up -d --build
 docker ps
 ```
 
-## Kịch bản thử
+## Kiểm thử tự động
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\test_webapp.ps1
+```
+Chạy 6 kịch bản (bình thường, hang, crash, docker stop, và so sánh với `restart: unless-stopped`), in bảng PASS/FAIL.
+
+App bắt SIGTERM để thoát ngay: `docker stop`/`docker restart` mất < 1 s thay vì đợi 10 s,
+nên thời gian phục hồi mà phần giám sát đo được không bị cộng thêm 10 s.
+
+## Kịch bản thử bằng tay
 ```powershell
 curl.exe http://localhost:5000/health
 curl.exe -m 2 http://localhost:5000/hang      # sau đó /health sẽ timeout

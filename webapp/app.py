@@ -12,6 +12,7 @@ thì /health cũng không trả lời -> bên giám sát phát hiện bằng tim
 """
 import logging
 import os
+import signal
 import socket
 import sys
 import time
@@ -28,6 +29,18 @@ log = logging.getLogger("webapp")
 
 app = Flask(__name__)
 START_TIME = time.time()
+
+
+def _on_sigterm(signum, frame):
+    # Python chạy là PID 1 trong container nên không tự thoát khi nhận SIGTERM:
+    # docker stop/restart sẽ phải đợi 10s rồi SIGKILL. Bắt SIGTERM để thoát ngay,
+    # giúp thời gian phục hồi đo được phản ánh đúng (kể cả khi app đang bị /hang).
+    log.info("Nhan SIGTERM -> tat app")
+    sys.stdout.flush()
+    os._exit(0)
+
+
+signal.signal(signal.SIGTERM, _on_sigterm)
 
 
 @app.get("/")
