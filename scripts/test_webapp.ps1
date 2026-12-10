@@ -70,5 +70,8 @@ Write-Step "6. /hang + unless-stopped (10s)" "TIMEOUT" "running"
 Reset-App
 
 "`n=== Tong ket ==="
-$results | Format-Table -AutoSize
+# In gon tung dong de khong bi cat khi cua so terminal hep
+foreach ($r in $results) { "{0} {1} -> {2}" -f $r.Ket_qua, $r.Kich_ban, $r.Health }
+$pass = @($results | Where-Object Ket_qua -eq "[PASS]").Count
+"`nKET QUA: $pass/$($results.Count) kich ban PASS"
 "Ket luan: restart policy cua Docker cuu duoc crash nhung KHONG cuu duoc hang -> can chuong trinh giam sat."
