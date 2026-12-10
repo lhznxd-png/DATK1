@@ -1,0 +1,23 @@
+services:
+  webapp:
+    build: ./webapp
+    image: autoheal-webapp:latest
+    container_name: webapp          # bên giám sát dùng tên này để restart qua Docker SDK
+    ports:
+      - "5000:5000"
+    restart: "no"                   # tắt restart của Docker để thấy rõ tác dụng của chương trình giám sát
+    labels:
+      autoheal.monitor: "true"      # nhãn để bên giám sát lọc container cần theo dõi (tuỳ chọn)
+
+  # Phần của bạn còn lại (chương trình giám sát) có thể thêm vào đây, ví dụ:
+  # monitor:
+  #   build: ./monitor
+  #   container_name: monitor
+  #   environment:
+  #     - TARGET_URL=http://webapp:5000/health
+  #     - TARGET_CONTAINER=webapp
+  #   volumes:
+  #     - /var/run/docker.sock:/var/run/docker.sock   # để Docker SDK điều khiển được container
+  #     - ./logs:/app/logs
+  #   depends_on:
+  #     - webapp
